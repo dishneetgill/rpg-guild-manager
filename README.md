@@ -35,7 +35,49 @@ The database has five tables:
 
 **Database rules used:** PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE and DEFAULT.
 
-![Entity relationship diagram](erd.png)
+```mermaid
+erDiagram
+    guilds |o--o{ heroes : "has members"
+    quests ||--o{ quest_stages : "is split into"
+    heroes ||--o{ quest_log : "takes"
+    quests ||--o{ quest_log : "is taken in"
+
+    guilds {
+        int guild_id PK
+        text name UK
+        text motto
+    }
+    heroes {
+        int hero_id PK
+        text name UK
+        text hero_class
+        int level
+        int xp
+        int guild_id FK
+    }
+    quests {
+        int quest_id PK
+        text title UK
+        text description
+        int min_level
+        int xp_reward
+        int gold_reward
+    }
+    quest_stages {
+        int quest_id PK, FK
+        int stage_no PK
+        text title
+        text enemy
+        int difficulty
+    }
+    quest_log {
+        int hero_id PK, FK
+        int quest_id PK, FK
+        text status
+    }
+```
+
+PK = primary key, FK = foreign key, UK = unique. The original diagram is in [erd.pdf](erd.pdf).
 
 ## Keeping the data valid
 
@@ -66,7 +108,6 @@ You only need **Python 3**. Nothing else to install, because SQLite comes built 
 
 To start over with fresh sample data, delete `guild.db` and run the program again.
 
-![The main menu](screenshot.png)
 
 ## Testing
 
@@ -88,4 +129,4 @@ I used ChatGPT to help make the made-up database, plan the relationships between
 
 ## Author
 
-Dishneet Gill, Bachelor of Science student (computational science), Capilano University. Built for COMP 320, starting from my instructor's project template.
+Dishneet Gill, Bachelor of Science student (computational science), Capilano University. Built for COMP 320, starting from my instructor's (Jason Madar) project template.

@@ -1,118 +1,91 @@
-# CRUD App Project: Multi-Table Database Application
+# RPG Guild Manager
 
-## Overview
-In this project, you will design and implement a CRUD (Create, Read, Update,
-Delete) application using SQLite and Python. Unlike the introductory example,
-your application must manage a dataset with **multiple tables and complex
-relationships**. You will also implement a simple command-line interface (CLI)
-to interact with your database.
+**A database app for managing heroes, guilds and quests, built with Python and SQLite.**
 
-## Project Requirements
+## What it is
 
-### 1. Choose a Dataset
-Select a dataset that consists of at least **three related tables**. Feel free
-to use datasets that you have used previously in this class.
-Here are some ideas:
+RPG Guild Manager is a command-line program I built for COMP 320 (Database Technologies) at Capilano University. It stores a fictional role-playing game world in a SQLite database and lets you manage it through a numbered menu.
 
-  - **Pokedex Dataset** (Pokemon, items, location, etc.): You can
-  choose to focus on a subset of the dataset, and also add new simple feature such
-  as a player owning a set of pokemons
-  - **Real Time Game** (Similar to the SIMPLE DOOM game we created in class)
-  - **Library System** (Books, Authors, Borrowers)
-  - **Student Management** (Students, Courses, Enrollments)
-  - **E-commerce Store** (Customers, Orders, Products)
-  - **Movie Database** (Movies, Actors, Directors)
-  - **Event Registration** (Events, Participants, Venues)
+The project shows how to design a relational database and build a working app on top of it: creating, reading, updating, deleting and searching records, while keeping the data valid.
 
-Your database should model real-world relationships, including:
+## What it does
 
-  - **One-to-Many Relationships** (e.g., one author writes many books)
-  - **Many-to-Many Relationships** (e.g., students enroll in multiple courses,
-  and courses have multiple students)
-  - Contains clearly documented **strong entities**, **weak entities**, **relationship**, **cardinality**, and **attributes**.
-  - Documentation should be in the form of an **ER-diagram**.
+- **Create, read, update and delete** guilds, heroes, quests, quest stages and quest log records.
+- **Search** for heroes by name or class, and for quests by words in their title or description.
+- **Check every input** before saving it, so the database never gets bad data.
+- **Loads sample data automatically** the first time it runs: 3 guilds, 8 heroes, 5 quests, 14 quest stages and 8 quest log entries.
 
-### 2. Database Design
-Create an ER diagram or write a brief description of your tables and their
-relationships. Your tables should include:
+## Database design
 
-  - **Primary keys** to uniquely identify records
-  - **Foreign keys** to establish relationships between tables
-  - **Constraints** to maintain data integrity (e.g., `NOT NULL`, `UNIQUE`)
+The database has five tables:
 
-### 3. Implement CRUD Operations
-Implement basic CRUD operations:
+| Table | What it stores | Type |
+|---|---|---|
+| `guilds` | Guild names and mottos | Strong entity |
+| `heroes` | Hero names, classes, levels, XP and guild | Strong entity |
+| `quests` | Quest titles, descriptions and rewards | Strong entity |
+| `quest_stages` | The stages and enemies of each quest | Weak entity |
+| `quest_log` | Which heroes accepted or completed which quests | Link table (many-to-many) |
 
-  - **Create**: Insert new records
-  - **Read**: Retrieve records with filtering options
-  - **Update**: Modify existing records
-  - **Delete**: Remove records while maintaining data integrity
+**How the tables connect:**
 
-### 4. User Interface (Web, graphical, or CLI)
-Your application should include a simple UI for users to:
+- **One guild has many heroes.** A hero can belong to one guild, or to none.
+- **One quest has many stages.** `quest_stages` is a weak entity: stage numbers repeat across quests (every quest has a stage 1), so a stage is identified by its quest **and** its stage number together (a composite primary key).
+- **Heroes and quests have a many-to-many relationship.** One hero can take many quests, and one quest can be taken by many heroes. The `quest_log` table connects them.
 
-  1. Add new records
-  2. View records
-  3. Update existing records
-  4. Delete records
-  5. Exit the application
+**Database rules used:** PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE and DEFAULT.
 
-## Example Database Schema (Student Management System)
+![Entity relationship diagram](erd.png)
 
-```sql
-CREATE TABLE Students (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    email TEXT UNIQUE NOT NULL
-);
+## Keeping the data valid
 
-CREATE TABLE Courses (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    instructor TEXT NOT NULL
-);
+The program checks for common mistakes before saving anything:
 
-CREATE TABLE Enrollments (
-    student_id INTEGER,
-    course_id INTEGER,
-    PRIMARY KEY (student_id, course_id),
-    FOREIGN KEY (student_id) REFERENCES Students(id),
-    FOREIGN KEY (course_id) REFERENCES Courses(id)
-);
-```
+- Names cannot be empty.
+- Numbers must be within the allowed range.
+- Duplicate names are not allowed.
+- An ID you enter must already exist in the database.
+- Hero classes and quest statuses must be valid options.
 
-## Submission Instructions
+Deleting is handled carefully too. For example, when a guild is deleted, its heroes stay in the database but no longer belong to any guild.
 
-  1. Implement your project and thoroughly test CRUD operations.
+## How to run it
 
-  2. Write a short PROJECT.md file explaining:
+You only need **Python 3**. Nothing else to install, because SQLite comes built into Python.
 
-    - Your chosen dataset
-    - The relationships between your tables
-    - How to run your application
+1. Click the green **Code** button, then **Download ZIP**, and unzip it.
+2. Open a terminal in the folder and run:
 
-  3. Submit your project via github with the following command:
+   ```
+   python app.py
+   ```
 
-    ```
-    git add -A
-    git commit -m 'submit'
-    git push
-    ```
-    
-  4. Present and demo your project at the last day of class.
+   On a Mac, you may need to type `python3` instead.
 
+3. Choose an option from the menu by typing its number.
 
-## Grading Criteria
+To start over with fresh sample data, delete `guild.db` and run the program again.
 
-| Criteria               | Points |
-|------------------------|--------|
-| Database Design and Diagram (tables & relationships) | 20 |
-| CRUD Operations        | 20 |
-| Command-Line Interface (CLI) | 10 |
-| Search Feature        | 10 |
-| Data Validation & Error Handling | 10 |
-| PROJECT.md Documentation  | 10 |
-| Presentataion | 20 |
-| **Total**             | **100** |
+![The main menu](screenshot.png)
 
+## Testing
 
+I tested every feature through the menus: adding, viewing, updating, deleting and searching records. I also tested what happens with bad input, such as an empty name, a number out of range, an ID that doesn't exist, or a duplicate name.
+
+## What I learned
+
+- How to design related tables using primary keys, foreign keys and composite keys.
+- When an entity is weak, and how a link table handles a many-to-many relationship.
+- How to keep data valid with both database rules and checks in the code.
+
+## Built with
+
+Python 3 and SQLite.
+
+## AI acknowledgement
+
+I used ChatGPT to help make the made-up database, plan the relationships between the tables and help with parts of the Python code.
+
+## Author
+
+Dishneet Gill, Bachelor of Science student (computational science), Capilano University. Built for COMP 320, starting from my instructor's project template.

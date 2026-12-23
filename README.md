@@ -88,8 +88,9 @@ The program checks for common mistakes before saving anything:
 - Duplicate names are not allowed.
 - An ID you enter must already exist in the database.
 - Hero classes and quest statuses must be valid options.
+- A hero can't accept a quest above their level, or the same quest twice.
 
-Deleting is handled carefully too. For example, when a guild is deleted, its heroes stay in the database but no longer belong to any guild.
+Deleting is handled carefully too, so no record is left pointing to something that no longer exists. When a guild is deleted, its heroes stay in the database but no longer belong to any guild. When a hero or a quest is deleted, its quest log entries (and a quest's stages) are removed first.
 
 ## How to run it
 
@@ -108,7 +109,6 @@ You only need **Python 3**. Nothing else to install, because SQLite comes built 
 
 To start over with fresh sample data, delete `guild.db` and run the program again.
 
-
 ## Testing
 
 I tested every feature through the menus: adding, viewing, updating, deleting and searching records. I also tested what happens with bad input, such as an empty name, a number out of range, an ID that doesn't exist, or a duplicate name.
@@ -125,8 +125,8 @@ Python 3 and SQLite.
 
 ## AI acknowledgement
 
-I used ChatGPT to help make the made-up database, plan the relationships between the tables and help with parts of the Python code.
+I used ChatGPT to help create the sample data, plan the relationships between the tables and write parts of the Python code.
 
 ## Author
 
-Dishneet Gill, Bachelor of Science student (computational science), Capilano University. Built for COMP 320, starting from my instructor's (Jason Madar) project template.
+Dishneet Gill, Bachelor of Science student (computational science), Capilano University. Built for COMP 320, starting from a project template by my instructor, Jason Madar.
